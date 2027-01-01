@@ -102,6 +102,9 @@
     <string name="jellyfin_sub_ja">日本語</string>
     <string name="jellyfin_sub_en">英語</string>
     <string name="jellyfin_sub_off">オフ</string>
+    <string name="jellyfin_sub_study">EN+JP 学習</string>
+    <string name="jellyfin_no_study">この動画にはEN+JP 学習の字幕がありません</string>
+    <string name="jellyfin_no_track">この動画にはその字幕がありません</string>
     <string name="jellyfin_up_next">次に再生</string>
     <string name="jellyfin_no_session">Jellyfinのセッションがありません。テレビでJellyfinを開いてください。</string>
     <string name="jellyfin_request_failed">Jellyfinから応答がありません</string>

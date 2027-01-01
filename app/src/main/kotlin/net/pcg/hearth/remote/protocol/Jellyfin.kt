@@ -3,6 +3,7 @@ package net.pcg.hearth.remote.protocol
 internal enum class SubtitleTrack {
     Japanese,
     English,
+    Study,
     Off
 }
 
@@ -283,6 +284,13 @@ internal object JellyfinApi {
         return SessionPick(choices, selected)
     }
 
+    /** The combined English + Japanese study track, titled "EN+JP Study" (file suffix ".EN+JP Study.ja.srt"). */
+    fun isStudyStream(stream: JellyfinStream): Boolean {
+        val label = listOfNotNull(stream.title, stream.displayTitle).joinToString(" ").lowercase()
+        if ("study" in label && ("jp" in label || "japanese" in label || "日本語" in label)) return true
+        return "学習" in label
+    }
+
     fun matchingSubtitle(streams: List<JellyfinStream>, track: SubtitleTrack): Int? {
         if (track == SubtitleTrack.Off) return -1
         return streams
@@ -397,14 +405,17 @@ internal object JellyfinApi {
         val language = stream.language?.trim()?.lowercase().orEmpty().replace('_', '-')
         val label = listOfNotNull(stream.displayTitle, stream.title).joinToString(" ").lowercase()
         return when (track) {
-            SubtitleTrack.Japanese ->
+            SubtitleTrack.Study -> isStudyStream(stream)
+            SubtitleTrack.Japanese -> !isStudyStream(stream) && (
                 language == "jpn" || language == "ja" || language == "jp" ||
                     language.startsWith("ja-") || language.startsWith("jpn") ||
                     label.contains("日本語") || label.contains("japanese")
-            SubtitleTrack.English ->
+                )
+            SubtitleTrack.English -> !isStudyStream(stream) && (
                 language == "eng" || language == "en" ||
                     language.startsWith("en-") || language.startsWith("eng") ||
                     label.contains("英語") || label.contains("english")
+                )
             SubtitleTrack.Off -> false
         }
     }

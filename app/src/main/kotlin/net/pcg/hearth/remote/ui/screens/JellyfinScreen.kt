@@ -116,7 +116,16 @@ internal fun JellyfinScreen(
                 )
                 if (ui.nowPlaying != null) {
                     SubtitleRow(ui.nowPlaying!!) { track ->
-                        tap { jellyfin.setSubtitle(track) }
+                        tap {
+                            val found = jellyfin.setSubtitle(track)
+                            if (!found) {
+                                android.widget.Toast.makeText(
+                                    view.context,
+                                    if (track == SubtitleTrack.Study) R.string.jellyfin_no_study else R.string.jellyfin_no_track,
+                                    android.widget.Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        }
                     }
                 }
                 VolumeRow(
@@ -307,6 +316,7 @@ private fun TransportRow(
 private fun SubtitleRow(item: JellyfinNowPlaying, onPick: (SubtitleTrack) -> Unit) {
     val japanese = JellyfinApi.matchingSubtitle(item.streams, SubtitleTrack.Japanese)
     val english = JellyfinApi.matchingSubtitle(item.streams, SubtitleTrack.English)
+    val study = JellyfinApi.matchingSubtitle(item.streams, SubtitleTrack.Study)
     val current = item.subtitleIndex
     Text(stringResource(R.string.jellyfin_subtitles), style = MaterialTheme.typography.titleSmall)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -332,6 +342,14 @@ private fun SubtitleRow(item: JellyfinNowPlaying, onPick: (SubtitleTrack) -> Uni
             onClick = { onPick(SubtitleTrack.Off) }
         )
     }
+    // Always tappable: with no study track the tap shows a short "none for this video" message.
+    SubtitleButton(
+        label = stringResource(R.string.jellyfin_sub_study),
+        enabled = true,
+        selected = study != null && current == study,
+        modifier = Modifier.fillMaxWidth(),
+        onClick = { onPick(SubtitleTrack.Study) }
+    )
 }
 
 @Composable

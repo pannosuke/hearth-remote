@@ -68,7 +68,7 @@ class JellyfinTest {
     }
 
     @Test
-    fun `The EN+JP Study track is found by its title and is not taken as plain Japanese` {
+    fun `the EN and JP study track is found by its title and is not taken as plain Japanese` {
         // Furuhata S1E1 as Jellyfin 12 reports it: external English, then the external "EN+JP Study" track (language jpn).
         val furuhata = listOf(
             JellyfinStream(0, "Subtitle", "eng", null, "English - SUBRIP - External"),

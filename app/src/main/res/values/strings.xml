@@ -102,6 +102,9 @@
     <string name="jellyfin_sub_ja">JA</string>
     <string name="jellyfin_sub_en">EN</string>
     <string name="jellyfin_sub_off">Off</string>
+    <string name="jellyfin_sub_study">EN+JP Study</string>
+    <string name="jellyfin_no_study">No EN+JP Study subtitles for this video</string>
+    <string name="jellyfin_no_track">That subtitle track isn\'t available for this video</string>
     <string name="jellyfin_up_next">Up next</string>
     <string name="jellyfin_no_session">No Jellyfin session. Open Jellyfin on the TV.</string>
     <string name="jellyfin_request_failed">Jellyfin did not answer</string>

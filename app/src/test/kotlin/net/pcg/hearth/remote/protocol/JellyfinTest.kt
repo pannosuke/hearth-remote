@@ -68,6 +68,33 @@ class JellyfinTest {
     }
 
     @Test
+    fun `The EN+JP Study track is found by its title and is not taken as plain Japanese` {
+        // Furuhata S1E1 as Jellyfin 12 reports it: external English, then the external "EN+JP Study" track (language jpn).
+        val furuhata = listOf(
+            JellyfinStream(0, "Subtitle", "eng", null, "English - SUBRIP - External"),
+            JellyfinStream(1, "Subtitle", "jpn", "EN+JP Study", "EN+JP Study - Japanese - SUBRIP - External")
+        )
+        assertEquals(1, JellyfinApi.matchingSubtitle(furuhata, SubtitleTrack.Study))
+        assertEquals(0, JellyfinApi.matchingSubtitle(furuhata, SubtitleTrack.English))
+        assertNull(JellyfinApi.matchingSubtitle(furuhata, SubtitleTrack.Japanese))
+
+        // With both a plain Japanese track and a study track, JA picks the plain one.
+        val both = listOf(
+            JellyfinStream(1, "Subtitle", "jpn", "EN+JP Study", "EN+JP Study - Japanese - SUBRIP - External"),
+            JellyfinStream(2, "Subtitle", "jpn", null, "Japanese - SUBRIP - External")
+        )
+        assertEquals(1, JellyfinApi.matchingSubtitle(both, SubtitleTrack.Study))
+        assertEquals(2, JellyfinApi.matchingSubtitle(both, SubtitleTrack.Japanese))
+
+        val hudson = listOf(
+            JellyfinStream(0, "Subtitle", "jpn", null, "Japanese - SUBRIP - External"),
+            JellyfinStream(3, "Subtitle", "eng", "English [CC]", "English [CC] - Default - SUBRIP")
+        )
+        assertNull(JellyfinApi.matchingSubtitle(hudson, SubtitleTrack.Study))
+        assertEquals(0, JellyfinApi.matchingSubtitle(hudson, SubtitleTrack.Japanese))
+    }
+
+    @Test
     fun `seek clamps to the programme and a missing position does not jump`() {
         val start = 5L * JellyfinApi.TICKS_PER_SECOND
         val runtime = 60L * JellyfinApi.TICKS_PER_SECOND

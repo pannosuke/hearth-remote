@@ -114,12 +114,21 @@ internal class JellyfinRemote(
         post(login, JellyfinApi.seekUrl(login.serverUrl, session.id, ticks.coerceAtLeast(0L)), body = null)
     }
 
-    suspend fun setSubtitle(track: SubtitleTrack) = command { login, session, playing ->
-        val index = when (track) {
-            SubtitleTrack.Off -> -1
-            else -> JellyfinApi.matchingSubtitle(playing?.streams.orEmpty(), track) ?: return@command
+    /** Returns false when the playing item has no subtitle track of that kind (nothing is sent then). */
+    suspend fun setSubtitle(track: SubtitleTrack): Boolean {
+        var found = true
+        command { login, session, playing ->
+            val index = when (track) {
+                SubtitleTrack.Off -> -1
+                else -> JellyfinApi.matchingSubtitle(playing?.streams.orEmpty(), track)
+            }
+            if (index == null) {
+                found = false
+                return@command
+            }
+            post(login, JellyfinApi.commandUrl(login.serverUrl, session.id), JellyfinApi.subtitleBody(index))
         }
-        post(login, JellyfinApi.commandUrl(login.serverUrl, session.id), JellyfinApi.subtitleBody(index))
+        return found
     }
 
     suspend fun play(itemId: String) = command { login, session, _ ->
